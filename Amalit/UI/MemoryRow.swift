@@ -1,5 +1,5 @@
 import SwiftUI
-import HadronKit
+import AmalitKit
 
 /// One memory in the home list: name, optional description, class badge.
 struct MemoryRow: View {

@@ -1,6 +1,6 @@
 import Foundation
 
-/// A Hadron memory as returned by `memories` (the uniform #473 read surface).
+/// A Amalit memory as returned by `memories` (the uniform #473 read surface).
 public struct Memory: Decodable, Identifiable, Hashable, Sendable {
     public let id: String
     public let urn: String
@@ -16,7 +16,7 @@ public struct Memory: Decodable, Identifiable, Hashable, Sendable {
 }
 
 /// A graph node as returned by `findNodes` hits.
-public struct HadronNode: Decodable, Identifiable, Hashable, Sendable {
+public struct AmalitNode: Decodable, Identifiable, Hashable, Sendable {
     public let id: String
     public let loc: String
     public let name: String
@@ -25,7 +25,7 @@ public struct HadronNode: Decodable, Identifiable, Hashable, Sendable {
     /// Fully-qualified node URN, composed server-side from the node's memory
     /// URN + loc (#481) and carried by every Node-returning surface. We consume
     /// it as-is rather than re-deriving it so the app stays agnostic to the URN
-    /// grammar (the server owns composition; cf. hadron-server#691).
+    /// grammar (the server owns composition; cf. amalit-server#691).
     public let nodeURN: String?
     public let memory: NodeMemory?
 
@@ -40,9 +40,9 @@ public struct HadronNode: Decodable, Identifiable, Hashable, Sendable {
     }
 }
 
-/// Full node detail as returned by `node(ref:)` — everything `HadronNode`
+/// Full node detail as returned by `node(ref:)` — everything `AmalitNode`
 /// carries plus the long-form fields the detail screen renders.
-public struct HadronNodeDetail: Decodable, Identifiable, Hashable, Sendable {
+public struct AmalitNodeDetail: Decodable, Identifiable, Hashable, Sendable {
     public let id: String
     public let loc: String
     public let name: String
@@ -55,7 +55,7 @@ public struct HadronNodeDetail: Decodable, Identifiable, Hashable, Sendable {
     public let tags: [String]?
     public let updatedAt: String?
     public let nodeURN: String?
-    public let memory: HadronNode.NodeMemory?
+    public let memory: AmalitNode.NodeMemory?
 
     private enum CodingKeys: String, CodingKey {
         case id, loc, name, description, abstract, content, nodeType, tags, updatedAt, memory

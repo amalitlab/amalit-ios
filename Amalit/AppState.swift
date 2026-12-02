@@ -1,9 +1,9 @@
 import Foundation
 import SwiftUI
-import HadronKit
+import AmalitKit
 
 /// Observable app state backing the iOS UI. Owns auth lifecycle and the
-/// loaded data (memories, search results). Ported from hadron-macapp's
+/// loaded data (memories, search results). Ported from amalit-macapp's
 /// AppState; deliberately per-app (the state drifts with each UI).
 @MainActor
 final class AppState: ObservableObject {
@@ -13,14 +13,14 @@ final class AppState: ObservableObject {
         case signedIn
     }
 
-    /// This app's identity against the Hadron platform. The redirect scheme
+    /// This app's identity against the Amalit platform. The redirect scheme
     /// and client name are distinct from the macapp's, so DCR registers (and
     /// the Keychain caches) a separate client id per app.
-    static let config = HadronClientConfig(
-        callbackScheme: "com.hadronmemory.ios",
-        redirectURI: "com.hadronmemory.ios://oauth-callback",
-        clientName: "Hadron for iOS",
-        keychainService: "com.hadronmemory.ios"
+    static let config = AmalitClientConfig(
+        callbackScheme: "com.amalit.ios",
+        redirectURI: "com.amalit.ios://oauth-callback",
+        clientName: "Amalit for iOS",
+        keychainService: "com.amalit.ios"
     )
 
     @Published var authState: AuthState = .signedOut
@@ -28,7 +28,7 @@ final class AppState: ObservableObject {
     @Published var memories: [Memory] = []
     /// Ids of memories the user reaches via a MemoryShare grant (badged in the list).
     @Published var sharedMemoryIds: Set<String> = []
-    @Published var searchResults: [HadronNode] = []
+    @Published var searchResults: [AmalitNode] = []
     @Published var searchQuery: String = ""
     @Published var isLoading = false
     @Published var isSearching = false
@@ -46,9 +46,9 @@ final class AppState: ObservableObject {
     }
 
     /// Nil when signed out. Detail views fetch through this directly.
-    var client: HadronClient? {
+    var client: AmalitClient? {
         guard let token = keychain.get(.accessToken) else { return nil }
-        return HadronClient(config: AppState.config, token: token)
+        return AmalitClient(config: AppState.config, token: token)
     }
 
     // MARK: - Auth
@@ -165,10 +165,10 @@ final class AppState: ObservableObject {
     // MARK: - Error handling
 
     private func handle(_ error: Error) {
-        if case HadronError.unauthorized = error {
+        if case AmalitError.unauthorized = error {
             // signOut() clears errorMessage, so set the message afterwards.
             signOut()
-            errorMessage = HadronError.unauthorized.localizedDescription
+            errorMessage = AmalitError.unauthorized.localizedDescription
         } else {
             errorMessage = error.localizedDescription
         }

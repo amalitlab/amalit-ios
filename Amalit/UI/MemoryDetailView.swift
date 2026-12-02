@@ -1,12 +1,12 @@
 import SwiftUI
-import HadronKit
+import AmalitKit
 
 /// One memory: its metadata plus a browse list of its nodes.
 struct MemoryDetailView: View {
     @EnvironmentObject private var state: AppState
     let memory: Memory
 
-    @State private var nodes: [HadronNode]?
+    @State private var nodes: [AmalitNode]?
     @State private var loadError: String?
 
     var body: some View {

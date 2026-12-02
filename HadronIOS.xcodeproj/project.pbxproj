@@ -1,0 +1,408 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		13541BBBFB78B69C516658D8 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8C493DBB0384B7BF9D861AC /* HomeView.swift */; };
+		136D205099135568946713A4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 82FAED627EACC142D3B4D605 /* Assets.xcassets */; };
+		1D23F771DB43F1CCAF472C2C /* HadronKit in Frameworks */ = {isa = PBXBuildFile; productRef = CB0FB76F69053CDA5C83E81D /* HadronKit */; };
+		2EF5B85BB407C63C9DE9181B /* HadronApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAE69FC0BA8932A56621C242 /* HadronApp.swift */; };
+		33F07AC0C6E7448C80015D3D /* NodeDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A43B983D5C9FB47C437D2B4 /* NodeDetailView.swift */; };
+		35E164E923AFBF9FC3F6DB8A /* SignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 998A5B2CA1BF664EE5BA6C96 /* SignInView.swift */; };
+		580A6015A373D3824506F113 /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9B6710419F3A701B58FAF53 /* AboutView.swift */; };
+		7050A5836504326CE2897ECE /* MemoryDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08AD8C486EBC94F405A59BFB /* MemoryDetailView.swift */; };
+		AB047D58C4195D7B93E7D0D7 /* MemoryRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70AA72856E581AEC13167EC5 /* MemoryRow.swift */; };
+		C851C9CF5F8D49105CBA51F7 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1BA69CF8034D8A7176BD805 /* AppState.swift */; };
+		CDCF3B12269198902F688023 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E78CF6E0F0E7439CB0BBDB38 /* PrivacyInfo.xcprivacy */; };
+		D7A553AA52FBA920474A6A9A /* NodeRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B92C330020812DA0CF6287E /* NodeRow.swift */; };
+		DFC6C5DC48C8CB8F02E3272B /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DE75ABA7827E7EA41308BFB /* RootView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		08AD8C486EBC94F405A59BFB /* MemoryDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryDetailView.swift; sourceTree = "<group>"; };
+		2A43B983D5C9FB47C437D2B4 /* NodeDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NodeDetailView.swift; sourceTree = "<group>"; };
+		2A6859122687E94BD46ACC6E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		5B92C330020812DA0CF6287E /* NodeRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NodeRow.swift; sourceTree = "<group>"; };
+		6DE75ABA7827E7EA41308BFB /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		70AA72856E581AEC13167EC5 /* MemoryRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryRow.swift; sourceTree = "<group>"; };
+		82FAED627EACC142D3B4D605 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		998A5B2CA1BF664EE5BA6C96 /* SignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInView.swift; sourceTree = "<group>"; };
+		9A5F661ED63A16A351C1C98B /* Hadron.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Hadron.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1BA69CF8034D8A7176BD805 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		A8C493DBB0384B7BF9D861AC /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		C9B6710419F3A701B58FAF53 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
+		E775E9D524829CFF6EAF88FB /* HadronKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = HadronKit; path = HadronKit; sourceTree = SOURCE_ROOT; };
+		E78CF6E0F0E7439CB0BBDB38 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		EAE69FC0BA8932A56621C242 /* HadronApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HadronApp.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		06E1D437C26E008F09C0FB1F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1D23F771DB43F1CCAF472C2C /* HadronKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		3EAE9FB2F3CB58F08596C7E3 /* Hadron */ = {
+			isa = PBXGroup;
+			children = (
+				A1BA69CF8034D8A7176BD805 /* AppState.swift */,
+				82FAED627EACC142D3B4D605 /* Assets.xcassets */,
+				EAE69FC0BA8932A56621C242 /* HadronApp.swift */,
+				2A6859122687E94BD46ACC6E /* Info.plist */,
+				E78CF6E0F0E7439CB0BBDB38 /* PrivacyInfo.xcprivacy */,
+				6BB9E531A275C8ECA19CFD77 /* UI */,
+			);
+			path = Hadron;
+			sourceTree = "<group>";
+		};
+		6BB9E531A275C8ECA19CFD77 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				C9B6710419F3A701B58FAF53 /* AboutView.swift */,
+				A8C493DBB0384B7BF9D861AC /* HomeView.swift */,
+				08AD8C486EBC94F405A59BFB /* MemoryDetailView.swift */,
+				70AA72856E581AEC13167EC5 /* MemoryRow.swift */,
+				2A43B983D5C9FB47C437D2B4 /* NodeDetailView.swift */,
+				5B92C330020812DA0CF6287E /* NodeRow.swift */,
+				6DE75ABA7827E7EA41308BFB /* RootView.swift */,
+				998A5B2CA1BF664EE5BA6C96 /* SignInView.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		6F7FF4FAE0EF1CAB436B5B57 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				E775E9D524829CFF6EAF88FB /* HadronKit */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		B4EA4E33BD5CD80CA6B2F84E = {
+			isa = PBXGroup;
+			children = (
+				3EAE9FB2F3CB58F08596C7E3 /* Hadron */,
+				6F7FF4FAE0EF1CAB436B5B57 /* Packages */,
+				D2A754F84F99EE20E7AF5A63 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D2A754F84F99EE20E7AF5A63 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				9A5F661ED63A16A351C1C98B /* Hadron.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		5F10A75F55EE7611565C419C /* Hadron */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8DE0913C46A3097AFA641467 /* Build configuration list for PBXNativeTarget "Hadron" */;
+			buildPhases = (
+				FAAAB76DE2EDD24E5D6E6A08 /* Sources */,
+				AF98371E025A53AB4B8D2EAB /* Resources */,
+				06E1D437C26E008F09C0FB1F /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Hadron;
+			packageProductDependencies = (
+				CB0FB76F69053CDA5C83E81D /* HadronKit */,
+			);
+			productName = Hadron;
+			productReference = 9A5F661ED63A16A351C1C98B /* Hadron.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F095751B6CE342124C786165 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					5F10A75F55EE7611565C419C = {
+						DevelopmentTeam = V2NXQ22BM9;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 80917E69291AA535064CE3D5 /* Build configuration list for PBXProject "HadronIOS" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = B4EA4E33BD5CD80CA6B2F84E;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				357C03B029E8F9595A15975B /* XCLocalSwiftPackageReference "HadronKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = D2A754F84F99EE20E7AF5A63 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				5F10A75F55EE7611565C419C /* Hadron */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AF98371E025A53AB4B8D2EAB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				136D205099135568946713A4 /* Assets.xcassets in Resources */,
+				CDCF3B12269198902F688023 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		FAAAB76DE2EDD24E5D6E6A08 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				580A6015A373D3824506F113 /* AboutView.swift in Sources */,
+				C851C9CF5F8D49105CBA51F7 /* AppState.swift in Sources */,
+				2EF5B85BB407C63C9DE9181B /* HadronApp.swift in Sources */,
+				13541BBBFB78B69C516658D8 /* HomeView.swift in Sources */,
+				7050A5836504326CE2897ECE /* MemoryDetailView.swift in Sources */,
+				AB047D58C4195D7B93E7D0D7 /* MemoryRow.swift in Sources */,
+				33F07AC0C6E7448C80015D3D /* NodeDetailView.swift in Sources */,
+				D7A553AA52FBA920474A6A9A /* NodeRow.swift in Sources */,
+				DFC6C5DC48C8CB8F02E3272B /* RootView.swift in Sources */,
+				35E164E923AFBF9FC3F6DB8A /* SignInView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		00DBBAC195F18472CDBD5C23 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 4;
+				DEVELOPMENT_TEAM = V2NXQ22BM9;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				INFOPLIST_FILE = Hadron/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.hadronmemory.ios;
+				PRODUCT_NAME = Hadron;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		4D0BBA9F0DFA2D314D79C98D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		985475F812D77337991CA691 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		D72580DACB4E1F7E36D0225F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 4;
+				DEVELOPMENT_TEAM = V2NXQ22BM9;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				INFOPLIST_FILE = Hadron/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.hadronmemory.ios;
+				PRODUCT_NAME = Hadron;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		80917E69291AA535064CE3D5 /* Build configuration list for PBXProject "HadronIOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				985475F812D77337991CA691 /* Debug */,
+				4D0BBA9F0DFA2D314D79C98D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		8DE0913C46A3097AFA641467 /* Build configuration list for PBXNativeTarget "Hadron" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00DBBAC195F18472CDBD5C23 /* Debug */,
+				D72580DACB4E1F7E36D0225F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		357C03B029E8F9595A15975B /* XCLocalSwiftPackageReference "HadronKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = HadronKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		CB0FB76F69053CDA5C83E81D /* HadronKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = HadronKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = F095751B6CE342124C786165 /* Project object */;
+}

@@ -7,11 +7,11 @@ struct AboutView: View {
         List {
             Section {
                 VStack(spacing: 10) {
-                    Image("HadronMark")
+                    Image("AmalitMark")
                         .resizable()
                         .scaledToFit()
                         .frame(width: 64, height: 64)
-                    Text("Hadron")
+                    Text("Amalit")
                         .font(.title3.bold())
                     Text("Version \(Self.version) (\(Self.build))")
                         .font(.footnote)
@@ -24,18 +24,18 @@ struct AboutView: View {
 
             Section {
                 Link(destination: AppState.config.portalBaseURL) {
-                    Label("hadronmemory.com", systemImage: "globe")
+                    Label("amalit.ai", systemImage: "globe")
                 }
-                Link(destination: URL(string: "https://docs.hadronmemory.com")!) {
+                Link(destination: URL(string: "https://docs.amalit.ai")!) {
                     Label("Documentation", systemImage: "book")
                 }
             }
 
             Section("Legal") {
-                Link(destination: URL(string: "https://docs.hadronmemory.com/legal/privacy/")!) {
+                Link(destination: URL(string: "https://docs.amalit.ai/legal/privacy/")!) {
                     Label("Privacy Statement", systemImage: "hand.raised")
                 }
-                Link(destination: URL(string: "https://docs.hadronmemory.com/legal/terms/")!) {
+                Link(destination: URL(string: "https://docs.amalit.ai/legal/terms/")!) {
                     Label("Terms of Service", systemImage: "doc.text")
                 }
             }

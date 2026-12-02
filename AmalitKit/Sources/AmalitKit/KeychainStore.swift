@@ -2,7 +2,7 @@ import Foundation
 import Security
 
 /// Minimal generic-password Keychain wrapper, keyed on the app's service
-/// string (from `HadronClientConfig.keychainService`).
+/// string (from `AmalitClientConfig.keychainService`).
 ///
 /// Stores two items: the long-lived OAuth access token and the dynamically
 /// registered OAuth client id (cached so we don't re-register — and burn the

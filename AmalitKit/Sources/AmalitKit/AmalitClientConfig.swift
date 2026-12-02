@@ -1,13 +1,13 @@
 import Foundation
 
-/// Per-app configuration for talking to the Hadron platform. Each client app
+/// Per-app configuration for talking to the Amalit platform. Each client app
 /// (iOS, macOS) constructs one with its own redirect scheme, client name, and
 /// Keychain service; the endpoints and OAuth contract are shared.
 ///
 /// Endpoints and the OAuth contract are documented in the platform specs
 /// (`cor:api:010:01` for GraphQL, `cor:aut:030:01` for the OAuth 2.1 flow).
-public struct HadronClientConfig: Sendable {
-    /// The Hadron server that hosts the GraphQL + MCP transports and OAuth AS.
+public struct AmalitClientConfig: Sendable {
+    /// The Amalit server that hosts the GraphQL + MCP transports and OAuth AS.
     public let baseURL: URL
 
     /// Custom-scheme redirect. `ASWebAuthenticationSession` intercepts this
@@ -33,7 +33,7 @@ public struct HadronClientConfig: Sendable {
         redirectURI: String,
         clientName: String,
         keychainService: String,
-        portalBaseURL: URL = URL(string: "https://hadronmemory.com")!
+        portalBaseURL: URL = URL(string: "https://amalit.ai")!
     ) {
         self.baseURL = baseURL
         self.callbackScheme = callbackScheme
@@ -54,7 +54,7 @@ public struct HadronClientConfig: Sendable {
     public var scope: String { "mcp" }
 
     /// Build the shareable portal URL for a fully-qualified entity URN.
-    /// e.g. `https://hadronmemory.com/app/u/hrn:node:org:memory:loc`
+    /// e.g. `https://amalit.ai/app/u/hrn:node:org:memory:loc`
     public func portalURL(forURN urn: String) -> URL? {
         // Encode the URN as a single path segment — exclude "/" so a URN that
         // ever contains one doesn't split into extra segments.
