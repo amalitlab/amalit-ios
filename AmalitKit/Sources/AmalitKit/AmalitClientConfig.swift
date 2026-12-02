@@ -50,8 +50,11 @@ public struct AmalitClientConfig: Sendable {
     /// `/oauth/token`; it is the MCP resource the issued key is scoped to.
     public var resource: String { baseURL.appendingPathComponent("mcp").absoluteString }
 
-    /// Only scope the AS advertises / accepts.
-    public var scope: String { "mcp" }
+    /// Scopes requested at authorization (space-separated). `mcp` covers the
+    /// MCP surface; `account` is required for the GraphQL app surface
+    /// (`me`, `memories`, …) — without it GraphQL answers 403
+    /// OAUTH_SCOPE_INSUFFICIENT.
+    public var scope: String { "mcp account" }
 
     /// Build the shareable portal URL for a fully-qualified entity URN.
     /// e.g. `https://amalit.ai/app/u/hrn:node:org:memory:loc`
