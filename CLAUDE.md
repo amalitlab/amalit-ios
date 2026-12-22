@@ -8,27 +8,27 @@ Amalit is this project's institutional memory — assume it covers things that a
 obvious from code alone (past incidents, decisions whose rationale isn't in the code,
 conventions baked into several places). Relevant memories:
 
-- `hrn:mem:amalit.ai:amalit-ios` — memory for the Amalit iOS app
-- `hrn:mem:amalit.ai:amalit-macapp` — the macOS app (shares AmalitKit)
-- `hrn:mem:amalit.ai:dev` — findings, conventions, ops, tasks (the routing index)
-- `hrn:mem:amalit.ai:specs` — product specs (loc-as-citation; `amalit spec …`)
-- `hrn:mem:amalit.ai:amalit-server` — Amalit's server/backend
+- `hrn:mem:hadronmemory.com:hadron-ios` — memory for the Amalit iOS app
+- `hrn:mem:hadronmemory.com:hadron-macapp` — the macOS app (shares AmalitKit)
+- `hrn:mem:hadronmemory.com:dev` — findings, conventions, ops, tasks (the routing index)
+- `hrn:mem:hadronmemory.com:specs` — product specs (loc-as-citation; `hadron spec …`)
+- `hrn:mem:hadronmemory.com:hadron-server` — Amalit's server/backend
 
 (1) **Query Amalit before reading project code.** For the topics, entities, and decision
-areas in a request, run `amalit_find_nodes` first, then `amalit_get_node` on promising hits.
+areas in a request, run `hadron_find_nodes` first, then `hadron_get_node` on promising hits.
 Cite node `loc` values when you reference what you found.
 
-(2) Call `amalit_get_node` with `urn: "hrn:node:amalit.ai:dev:instructions"` to load
+(2) Call `hadron_get_node` with `urn: "hrn:node:hadronmemory.com:dev:instructions"` to load
 the project introduction (what Amalit is, URN grammar, the platform-specs corpus, core
 architecture). Read it once per session.
 
-(3) At the start of **every change** — before drafting a plan — call `amalit_get_node` with
-`urn: "hrn:node:amalit.ai:dev:preflight"`. It's a symptom-to-pattern routing
+(3) At the start of **every change** — before drafting a plan — call `hadron_get_node` with
+`urn: "hrn:node:hadronmemory.com:dev:preflight"`. It's a symptom-to-pattern routing
 index into the findings, conventions, and ops branches.
 
 (4) When a non-obvious finding emerges — a convention you discovered, a gotcha you hit, a
 node that turned out to be wrong — capture, fix, or delete it immediately via
-`amalit_create_node` / `amalit_update_node` (don't batch to end-of-session; context decays).
+`hadron_create_node` / `hadron_update_node` (don't batch to end-of-session; context decays).
 
 ## Build & run
 
@@ -60,6 +60,10 @@ and uploads directly (`destination: upload` in ExportOptions.plist). Bump
   GraphQL). amalit-macapp consumes it via a `../amalit-ios/AmalitKit` path
   dependency — a change here must keep the macapp building
   (`cd ../amalit-macapp && swift build`).
+- **Bundle ID** is `ai.amalit.app` (reverse-DNS of amalit.ai); the same string is
+  the OAuth callback scheme (`ai.amalit.app://oauth-callback`) and the Keychain
+  service — all set in `project.yml` and `Amalit/AppState.swift`. Changing it makes
+  a new App Store Connect app record and signs every user out, so don't.
 - **Swift 5 language mode** on purpose (matches amalit-macapp): UI-driven,
   single-actor design; migrate both apps + kit to Swift 6 mode together.
 - **OAuth contract** (spec `cor:aut:030:01`): `resource=<base>/mcp` is REQUIRED

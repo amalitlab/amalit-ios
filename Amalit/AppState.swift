@@ -17,10 +17,10 @@ final class AppState: ObservableObject {
     /// and client name are distinct from the macapp's, so DCR registers (and
     /// the Keychain caches) a separate client id per app.
     static let config = AmalitClientConfig(
-        callbackScheme: "com.amalit.ios",
-        redirectURI: "com.amalit.ios://oauth-callback",
+        callbackScheme: "ai.amalit.app",
+        redirectURI: "ai.amalit.app://oauth-callback",
         clientName: "Amalit for iOS",
-        keychainService: "com.amalit.ios"
+        keychainService: "ai.amalit.app"
     )
 
     @Published var authState: AuthState = .signedOut
