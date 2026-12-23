@@ -11,8 +11,13 @@ conventions baked into several places). Relevant memories:
 - `hrn:mem:hadronmemory.com:hadron-ios` — memory for the Amalit iOS app
 - `hrn:mem:hadronmemory.com:hadron-macapp` — the macOS app (shares AmalitKit)
 - `hrn:mem:hadronmemory.com:dev` — findings, conventions, ops, tasks (the routing index)
-- `hrn:mem:hadronmemory.com:specs` — product specs (loc-as-citation; `hadron spec …`)
+- `hrn:mem:hadronmemory.com:specs` — product specs (loc-as-citation; `amalit spec …`)
 - `hrn:mem:hadronmemory.com:hadron-server` — Amalit's server/backend
+
+**Hadron names here are correct — don't rename them.** The platform is now Amalit, but
+the `hrn:` URNs, `hadronmemory.com`, the `hadron_*` MCP tools and the memory slugs keep
+their Hadron names for now; only the CLI moved (`hadron` → `amalit` in v2.0.0). See
+https://docs.amalit.ai/how-to/move-from-hadron-to-amalit/.
 
 (1) **Query Amalit before reading project code.** For the topics, entities, and decision
 areas in a request, run `hadron_find_nodes` first, then `hadron_get_node` on promising hits.
