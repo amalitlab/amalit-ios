@@ -6,7 +6,7 @@ import UIKit
 import AppKit
 #endif
 
-/// Drives the OAuth 2.1 authorization-code + PKCE flow against Hadron's AS
+/// Drives the OAuth 2.1 authorization-code + PKCE flow against Amalit's AS
 /// (spec `cor:aut:030:01`): discovery → dynamic client registration →
 /// `ASWebAuthenticationSession` consent → token exchange. Returns a long-lived
 /// `hdr_user_*` bearer token usable on `/graphql`.
@@ -24,7 +24,7 @@ public final class OAuthService: NSObject, ASWebAuthenticationPresentationContex
 
         public var errorDescription: String? {
             switch self {
-            case .discoveryFailed: return "Couldn't reach the Hadron sign-in service."
+            case .discoveryFailed: return "Couldn't reach the Amalit sign-in service."
             case .registrationFailed(let m): return "Client registration failed: \(m)"
             case .authorizationFailed(let m): return "Authorization failed: \(m)"
             case .userCancelled: return "Sign-in was cancelled."
@@ -39,12 +39,12 @@ public final class OAuthService: NSObject, ASWebAuthenticationPresentationContex
     /// unauthenticated leg through (`login_provider` query param, spec 025).
     /// Omitting it falls back to the server default (GitHub) — always pass
     /// one explicitly in UI with multiple sign-in buttons. `apple` requires
-    /// hadron-server#798 deployed (plus the APPLE_* env quad).
+    /// amalit-server#798 deployed (plus the APPLE_* env quad).
     public enum LoginProvider: String, Sendable {
         case github
         case google
         case apple
-        /// Magic-link email (hadron-server#804). The link completes in the
+        /// Magic-link email (amalit-server#804). The link completes in the
         /// system browser, OUTSIDE the ASWebAuthenticationSession — the app
         /// must forward the custom-scheme redirect via `handleCallback(_:)`.
         case email
@@ -62,7 +62,7 @@ public final class OAuthService: NSObject, ASWebAuthenticationPresentationContex
         let scope: String?
     }
 
-    private let config: HadronClientConfig
+    private let config: AmalitClientConfig
     private let keychain: KeychainStore
 
     /// Retained for the lifetime of the browser session.
@@ -102,7 +102,7 @@ public final class OAuthService: NSObject, ASWebAuthenticationPresentationContex
         return true
     }
 
-    public init(config: HadronClientConfig, keychain: KeychainStore) {
+    public init(config: AmalitClientConfig, keychain: KeychainStore) {
         self.config = config
         self.keychain = keychain
     }

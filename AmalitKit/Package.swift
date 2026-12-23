@@ -2,17 +2,17 @@
 import PackageDescription
 
 let package = Package(
-    name: "HadronKit",
+    name: "AmalitKit",
     platforms: [
         .iOS(.v17),
         .macOS(.v14),
     ],
     products: [
-        .library(name: "HadronKit", targets: ["HadronKit"])
+        .library(name: "AmalitKit", targets: ["AmalitKit"])
     ],
     targets: [
         .target(
-            name: "HadronKit",
+            name: "AmalitKit",
             swiftSettings: [
                 // The consuming apps are UI-driven and single-actor by design;
                 // Swift 5 mode keeps the concurrency checking pragmatic.

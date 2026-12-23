@@ -1,5 +1,5 @@
 import SwiftUI
-import HadronKit
+import AmalitKit
 
 /// The signed-out screen: app mark, one-line pitch, and the sign-in button.
 /// The explanatory line matters for App Review optics (guideline 5.1.1 —
@@ -12,12 +12,12 @@ struct SignInView: View {
             Spacer()
 
             // The round mark ships with its own circular alpha edge — no clip.
-            Image("HadronMark")
+            Image("AmalitMark")
                 .resizable()
                 .scaledToFit()
                 .frame(width: 96, height: 96)
 
-            Text("Hadron")
+            Text("Amalit")
                 .font(.largeTitle.bold())
 
             Text("Knowledge lego-style")
@@ -51,14 +51,14 @@ struct SignInView: View {
                 }
             }
 
-            Text("Sign in with your Hadron account to search your memories.")
+            Text("Sign in with your Amalit account to search your memories.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
 
             // Markdown links render tappable; shown pre-sign-in because
             // signing in can create the account (App Review optics).
-            Text("By continuing you agree to the [Terms of Service](https://docs.hadronmemory.com/legal/terms/) and [Privacy Statement](https://docs.hadronmemory.com/legal/privacy/).")
+            Text("By continuing you agree to the [Terms of Service](https://docs.amalit.ai/legal/terms/) and [Privacy Statement](https://docs.amalit.ai/legal/privacy/).")
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
                 .multilineTextAlignment(.center)

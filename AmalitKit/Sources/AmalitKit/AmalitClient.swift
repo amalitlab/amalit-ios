@@ -2,7 +2,7 @@ import Foundation
 
 /// Errors surfaced to the UI. `unauthorized` means the token was rejected and
 /// the app should drop back to the signed-out state (there is no refresh in v1).
-public enum HadronError: LocalizedError {
+public enum AmalitError: LocalizedError {
     case notAuthenticated
     case unauthorized
     /// The server rejected the request as malformed (GraphQL BAD_USER_INPUT),
@@ -23,13 +23,13 @@ public enum HadronError: LocalizedError {
     }
 }
 
-/// Thin GraphQL client for the Hadron API. Stateless apart from the config and
+/// Thin GraphQL client for the Amalit API. Stateless apart from the config and
 /// bearer token it is constructed with.
-public struct HadronClient {
-    public let config: HadronClientConfig
+public struct AmalitClient {
+    public let config: AmalitClientConfig
     public let token: String
 
-    public init(config: HadronClientConfig, token: String) {
+    public init(config: AmalitClientConfig, token: String) {
         self.config = config
         self.token = token
     }
@@ -56,7 +56,7 @@ public struct HadronClient {
 
     private func memoriesList(sharedWithMe: Bool) async throws -> [Memory] {
         struct Payload: Decodable { let memories: Page<Memory> }
-        // Uniform read surface (hadron-server #473): memories() replaces
+        // Uniform read surface (amalit-server #473): memories() replaces
         // myMemories and returns an { items, total } page (limit cap 200).
         // The old query returned the complete list, so offset-page until the
         // envelope's total is reached — the apps show all memories.
@@ -76,7 +76,7 @@ public struct HadronClient {
         }
     }
 
-    public func taskNodes(memoryId: String? = nil, limit: Int = 200) async throws -> [HadronNode] {
+    public func taskNodes(memoryId: String? = nil, limit: Int = 200) async throws -> [AmalitNode] {
         struct Payload: Decodable { let findNodes: FindNodesResult }
         // Query omitted → findNodes returns a deterministic filtered list
         // (subsumes the old `nodes` query). Scope is a structured NodeFilter:
@@ -96,7 +96,7 @@ public struct HadronClient {
 
     /// Browse a single memory's nodes (no search query — a deterministic
     /// filtered list, sorted by loc so the tree order is stable).
-    public func memoryNodes(memoryId: String, limit: Int = 200) async throws -> [HadronNode] {
+    public func memoryNodes(memoryId: String, limit: Int = 200) async throws -> [AmalitNode] {
         struct Payload: Decodable { let findNodes: FindNodesResult }
         let query = """
         query($filter: NodeFilter, $limit: Int) {
@@ -115,8 +115,8 @@ public struct HadronClient {
     /// Fetch one node's full detail. `ref` accepts a node PK or a
     /// fully-qualified URN; denied and missing both come back nil (the server
     /// deliberately doesn't distinguish them on this surface).
-    public func node(ref: String) async throws -> HadronNodeDetail? {
-        struct Payload: Decodable { let node: HadronNodeDetail? }
+    public func node(ref: String) async throws -> AmalitNodeDetail? {
+        struct Payload: Decodable { let node: AmalitNodeDetail? }
         let query = """
         query($ref: ID!) {
           node(ref: $ref) {
@@ -128,25 +128,25 @@ public struct HadronClient {
         return try await run(query, Payload.self, variables: ["ref": ref]).node
     }
 
-    public func findNodes(search: String, limit: Int = 50) async throws -> [HadronNode] {
+    public func findNodes(search: String, limit: Int = 50) async throws -> [AmalitNode] {
         // The search box is free-form text, but findNodes' keyword mode
         // parses a boolean query grammar — send a literal-safe form so no
         // user input is rejected as malformed syntax.
         let safe = Self.literalSafeQuery(search)
         do {
             return try await keywordSearch(safe, limit: limit)
-        } catch HadronError.badUserInput(let message) {
+        } catch AmalitError.badUserInput(let message) {
             // Defensive backstop: if the sanitizer missed a parser edge case,
             // retry once with the whole input as a quoted phrase (the
             // grammar's literal form) so user input never surfaces as an
             // error dialog.
             let quoted = Self.quotedPhrase(search)
-            guard quoted != safe else { throw HadronError.badUserInput(message) }
+            guard quoted != safe else { throw AmalitError.badUserInput(message) }
             return try await keywordSearch(quoted, limit: limit)
         }
     }
 
-    private func keywordSearch(_ search: String, limit: Int) async throws -> [HadronNode] {
+    private func keywordSearch(_ search: String, limit: Int) async throws -> [AmalitNode] {
         struct Payload: Decodable { let findNodes: FindNodesResult }
         // mode:keyword keeps the old substring-search intent (now stemmed,
         // relevance-ranked Postgres FTS) without pulling in the vector index.
@@ -163,7 +163,7 @@ public struct HadronClient {
 
     // MARK: Boolean-query sanitizing
 
-    /// findNodes' keyword mode parses a boolean grammar (hadron-server
+    /// findNodes' keyword mode parses a boolean grammar (amalit-server
     /// src/lib/retrieval/tsquery.ts): parentheses group, double quotes
     /// delimit phrases, bare AND / OR / NOT words are operators (matched
     /// case-insensitively), and a leading `-` negates. Malformed input —
@@ -199,11 +199,11 @@ public struct HadronClient {
     """
 
     /// findNodes envelope: a scored-hit list. The app only needs the nodes, so
-    /// `nodes` flattens `hits[].node` back to the `[HadronNode]` the callers use.
+    /// `nodes` flattens `hits[].node` back to the `[AmalitNode]` the callers use.
     private struct FindNodesResult: Decodable {
-        struct Hit: Decodable { let node: HadronNode }
+        struct Hit: Decodable { let node: AmalitNode }
         let hits: [Hit]
-        var nodes: [HadronNode] { hits.map(\.node) }
+        var nodes: [AmalitNode] { hits.map(\.node) }
     }
 
     /// Uniform { items, total } page envelope shared by every find-many query
@@ -261,35 +261,35 @@ public struct HadronClient {
         do {
             (data, response) = try await URLSession.shared.data(for: request)
         } catch {
-            throw HadronError.transport(error.localizedDescription)
+            throw AmalitError.transport(error.localizedDescription)
         }
 
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         if status == 401 || status == 403 {
-            throw HadronError.unauthorized
+            throw AmalitError.unauthorized
         }
         guard (200..<300).contains(status) else {
-            throw HadronError.transport("HTTP \(status)")
+            throw AmalitError.transport("HTTP \(status)")
         }
 
         let decoded: GraphQLResponse<T>
         do {
             decoded = try JSONDecoder().decode(GraphQLResponse<T>.self, from: data)
         } catch {
-            throw HadronError.graphQL("Couldn't parse the server response.")
+            throw AmalitError.graphQL("Couldn't parse the server response.")
         }
         if let errors = decoded.errors, !errors.isEmpty {
             let message = errors.map(\.message).joined(separator: "; ")
             if message.lowercased().contains("unauth") || message.lowercased().contains("forbidden") {
-                throw HadronError.unauthorized
+                throw AmalitError.unauthorized
             }
             if errors.contains(where: { $0.extensions?.code == "BAD_USER_INPUT" }) {
-                throw HadronError.badUserInput(message)
+                throw AmalitError.badUserInput(message)
             }
-            throw HadronError.graphQL(message)
+            throw AmalitError.graphQL(message)
         }
         guard let payload = decoded.data else {
-            throw HadronError.graphQL("The server returned no data.")
+            throw AmalitError.graphQL("The server returned no data.")
         }
         return payload
     }
