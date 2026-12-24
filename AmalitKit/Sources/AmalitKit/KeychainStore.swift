@@ -17,6 +17,10 @@ public struct KeychainStore: Sendable {
     public enum Key: String, Sendable {
         case accessToken = "access-token"
         case clientId = "oauth-client-id"
+        /// The server (`AmalitClientConfig.baseURL`) that issued `clientId`. A
+        /// client id is only valid on the server that registered it, so a cached
+        /// id whose server differs from the current one is discarded.
+        case clientIdServer = "oauth-client-id-server"
     }
 
     public func set(_ value: String?, for key: Key) {
