@@ -38,6 +38,19 @@ xcodebuild -project AmalitIOS.xcodeproj -scheme Amalit \
   -destination 'platform=iOS Simulator,name=iPhone 16 Pro' build
 ```
 
+**Flavors** (one target and one bundle ID, `ai.amalit.app` = one App Store Connect app;
+picked by scheme; values in `project.yml` → `settings.configs`, read at runtime by
+`Amalit/AppEnvironment.swift` from Info.plist):
+
+| Scheme | Configs | API / portal | Keychain service |
+|---|---|---|---|
+| `Amalit` | Debug/Release Production | `api-us.amalit.ai` / `us.amalit.ai` | `ai.amalit.app` |
+| `Amalit Staging` | Debug/Release Staging | `amalit-staging-api.baragaun.com` / `amalit-staging.baragaun.com` | `ai.amalit.app.staging` |
+
+Staging builds go to TestFlight testers only — never submit one for App Store review.
+Build numbers (`CURRENT_PROJECT_VERSION`) are shared, so every upload of either flavor
+needs a new one. Add or change an environment in `project.yml` only — never hard-code a host in Swift.
+
 ## TestFlight / App Store upload
 
 ```bash
@@ -60,10 +73,11 @@ and uploads directly (`destination: upload` in ExportOptions.plist). Bump
   GraphQL). amalit-macapp consumes it via a `../amalit-ios/AmalitKit` path
   dependency — a change here must keep the macapp building
   (`cd ../amalit-macapp && swift build`).
-- **Bundle ID** is `ai.amalit.app` (reverse-DNS of amalit.ai); the same string is
-  the OAuth callback scheme (`ai.amalit.app://oauth-callback`) and the Keychain
-  service — all set in `project.yml` and `Amalit/AppState.swift`. Changing it makes
-  a new App Store Connect app record and signs every user out, so don't.
+- **Bundle ID** is `ai.amalit.app` for every flavor; the same string is the OAuth
+  callback scheme (`ai.amalit.app://oauth-callback`). The Keychain service is per
+  environment (`AppState.config`): the cached DCR client id is server-specific, so
+  sharing it across flavors breaks sign-in after switching builds. Changing the
+  bundle ID makes a new App Store Connect app record and signs every user out, so don't.
 - **Swift 5 language mode** on purpose (matches amalit-macapp): UI-driven,
   single-actor design; migrate both apps + kit to Swift 6 mode together.
 - **OAuth contract** (spec `cor:aut:030:01`): `resource=<base>/mcp` is REQUIRED
