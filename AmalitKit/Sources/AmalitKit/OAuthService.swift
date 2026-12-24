@@ -162,8 +162,17 @@ public final class OAuthService: NSObject, ASWebAuthenticationPresentationContex
     }
 
     /// Reuse a cached client id, else dynamically register one and cache it.
+    ///
+    /// The cached id is reused only if it was issued by the current server. An
+    /// id from another server (an update that moved the app to a new backend,
+    /// or one cached before the issuing server was recorded) is unknown there —
+    /// `/oauth/authorize` answers `invalid_client` — so register again. That
+    /// happens once per server change, well inside the 10/min rate limit.
     private func ensureClientId(registrationEndpoint: String?) async throws -> String {
-        if let cached = keychain.get(.clientId) { return cached }
+        if let cached = keychain.get(.clientId),
+           keychain.get(.clientIdServer) == config.baseURL.absoluteString {
+            return cached
+        }
 
         let endpoint = registrationEndpoint.flatMap(URL.init(string:))
             ?? config.baseURL.appendingPathComponent("oauth/register")
@@ -188,6 +197,7 @@ public final class OAuthService: NSObject, ASWebAuthenticationPresentationContex
         }
         let decoded = try JSONDecoder().decode(RegistrationResponse.self, from: data)
         keychain.set(decoded.client_id, for: .clientId)
+        keychain.set(config.baseURL.absoluteString, for: .clientIdServer)
         return decoded.client_id
     }
 
