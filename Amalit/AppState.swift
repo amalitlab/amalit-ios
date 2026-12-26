@@ -16,14 +16,25 @@ final class AppState: ObservableObject {
     /// This app's identity against the Amalit platform. The redirect scheme
     /// and client name are distinct from the macapp's, so DCR registers (and
     /// the Keychain caches) a separate client id per app.
-    static let config = AmalitClientConfig(
-        baseURL: URL(string: "https://api-us.amalit.ai")!,
-        callbackScheme: "ai.amalit.app",
-        redirectURI: "ai.amalit.app://oauth-callback",
-        clientName: "Amalit for iOS",
-        keychainService: "ai.amalit.app",
-        portalBaseURL: URL(string: "https://us.amalit.ai")!
-    )
+    ///
+    /// Server URLs come from the build flavor (project.yml → Info.plist). All
+    /// flavors share one bundle ID (one App Store app), which is also the
+    /// callback scheme. The Keychain service is per environment: the cached
+    /// DCR client id and the token belong to one server, so a staging build
+    /// installed over production (or back) must never pick up the other's.
+    /// Production keeps the plain bundle ID, so existing sign-ins survive.
+    static let config: AmalitClientConfig = {
+        let env = AppEnvironment.current
+        let bundleID = Bundle.main.bundleIdentifier ?? "ai.amalit.app"
+        return AmalitClientConfig(
+            baseURL: env.apiBaseURL,
+            callbackScheme: bundleID,
+            redirectURI: "\(bundleID)://oauth-callback",
+            clientName: env.isProduction ? "Amalit for iOS" : "Amalit for iOS (\(env.name))",
+            keychainService: env.isProduction ? bundleID : "\(bundleID).\(env.name)",
+            portalBaseURL: env.portalBaseURL
+        )
+    }()
 
     @Published var authState: AuthState = .signedOut
     @Published var me: MeUser?

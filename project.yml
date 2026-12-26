@@ -7,6 +7,15 @@ options:
     iOS: "17.0"
   createIntermediateGroups: true
 
+# Flavors (like Flutter flavors): one target, two environments. Each
+# environment gets a Debug and a Release build configuration; the schemes
+# below pick them. Per-flavor values live under targets.Amalit.settings.configs.
+configs:
+  Debug Production: debug
+  Release Production: release
+  Debug Staging: debug
+  Release Staging: release
+
 packages:
   AmalitKit:
     path: AmalitKit
@@ -21,6 +30,9 @@ targets:
       - package: AmalitKit
     settings:
       base:
+        # One bundle ID for every flavor = one App Store Connect app. Staging
+        # and production builds are both uploaded to it (staging for TestFlight
+        # testers only); only one can be installed on a device at a time.
         PRODUCT_BUNDLE_IDENTIFIER: ai.amalit.app
         PRODUCT_NAME: Amalit
         MARKETING_VERSION: "1.0"
@@ -36,21 +48,73 @@ targets:
         ENABLE_USER_SCRIPT_SANDBOXING: true
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+      # Per-flavor values, read by the app through Info.plist (see
+      # Amalit/AppEnvironment.swift). Each environment keeps its own Keychain
+      # entry (AppState.config), so switching builds never sends one server's
+      # cached OAuth client id or token to the other.
+      configs:
+        Debug Production: &production
+          APP_DISPLAY_NAME: Amalit
+          AMALIT_ENVIRONMENT: production
+          AMALIT_API_BASE_URL: https://api-us.amalit.ai
+          AMALIT_PORTAL_BASE_URL: https://us.amalit.ai
+        Release Production: *production
+        Debug Staging: &staging
+          APP_DISPLAY_NAME: Amalit Staging
+          AMALIT_ENVIRONMENT: staging
+          AMALIT_API_BASE_URL: https://amalit-staging-api.baragaun.com
+          AMALIT_PORTAL_BASE_URL: https://amalit-staging.baragaun.com
+        Release Staging: *staging
     info:
       path: Amalit/Info.plist
       properties:
-        CFBundleDisplayName: Amalit
+        CFBundleDisplayName: $(APP_DISPLAY_NAME)
+        AmalitEnvironment: $(AMALIT_ENVIRONMENT)
+        AmalitAPIBaseURL: $(AMALIT_API_BASE_URL)
+        AmalitPortalBaseURL: $(AMALIT_PORTAL_BASE_URL)
         # The OAuth redirect scheme. ASWebAuthenticationSession intercepts it
         # internally, but the email magic-link leg completes in the system
         # browser (outside the sheet), so the OS must be able to route the
         # final redirect to the app via onOpenURL.
         CFBundleURLTypes:
-          - CFBundleURLName: ai.amalit.app
+          - CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER)
             CFBundleURLSchemes:
-              - ai.amalit.app
+              - $(PRODUCT_BUNDLE_IDENTIFIER)
         UILaunchScreen:
           UIColorName: LaunchBackground
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         # HTTPS-only via ATS defaults — standard exempt encryption.
         ITSAppUsesNonExemptEncryption: false
+
+# "Amalit" stays the production scheme, so the existing build and
+# TestFlight commands keep working unchanged.
+schemes:
+  Amalit:
+    build:
+      targets:
+        Amalit: all
+    run:
+      config: Debug Production
+    test:
+      config: Debug Production
+    profile:
+      config: Release Production
+    analyze:
+      config: Debug Production
+    archive:
+      config: Release Production
+  Amalit Staging:
+    build:
+      targets:
+        Amalit: all
+    run:
+      config: Debug Staging
+    test:
+      config: Debug Staging
+    profile:
+      config: Release Staging
+    analyze:
+      config: Debug Staging
+    archive:
+      config: Release Staging
