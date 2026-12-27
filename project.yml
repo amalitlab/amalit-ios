@@ -69,6 +69,10 @@ targets:
       path: Amalit/Info.plist
       properties:
         CFBundleDisplayName: $(APP_DISPLAY_NAME)
+        # Without these, XcodeGen writes a literal 1.0 / 1 and the version
+        # build settings above never reach the app.
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         AmalitEnvironment: $(AMALIT_ENVIRONMENT)
         AmalitAPIBaseURL: $(AMALIT_API_BASE_URL)
         AmalitPortalBaseURL: $(AMALIT_PORTAL_BASE_URL)
