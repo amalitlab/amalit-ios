@@ -55,7 +55,7 @@ struct HomeView: View {
             } description: {
                 Text("Create your first memory on the Amalit portal — it will appear here, ready to search.")
             } actions: {
-                Link(destination: AppState.config.portalBaseURL.appendingPathComponent("app")) {
+                Link(destination: AppState.config.portalAppURL) {
                     Text("Open the Portal")
                 }
                 .buttonStyle(.borderedProminent)
@@ -103,7 +103,7 @@ struct HomeView: View {
                         Button("Refresh", systemImage: "arrow.clockwise") {
                             state.refresh()
                         }
-                        Link(destination: AppState.config.portalBaseURL.appendingPathComponent("app")) {
+                        Link(destination: AppState.config.portalAppURL) {
                             Label("Open Portal", systemImage: "safari")
                         }
                         // Account management (incl. the App Store-required

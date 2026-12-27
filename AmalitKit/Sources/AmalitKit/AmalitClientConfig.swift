@@ -56,6 +56,10 @@ public struct AmalitClientConfig: Sendable {
     /// OAUTH_SCOPE_INSUFFICIENT.
     public var scope: String { "mcp account" }
 
+    /// The portal's landing page for a signed-in user. Signed out, it goes to
+    /// sign-in and comes back here. Bare `/app` has no page (it answers 404).
+    public var portalAppURL: URL { portalBaseURL.appendingPathComponent("app/dashboard") }
+
     /// Build the shareable portal URL for a fully-qualified entity URN.
     /// e.g. `https://amalit.ai/app/u/hrn:node:org:memory:loc`
     public func portalURL(forURN urn: String) -> URL? {
