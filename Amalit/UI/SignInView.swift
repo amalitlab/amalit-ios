@@ -20,7 +20,7 @@ struct SignInView: View {
             Text("Amalit")
                 .font(.largeTitle.bold())
 
-            Text("My memory. Secure. Any AI")
+            Text("My memory. Secure. Any AI.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
