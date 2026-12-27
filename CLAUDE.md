@@ -41,6 +41,7 @@ node that turned out to be wrong — capture, fix, or delete it immediately via
 xcodegen generate      # project.yml → AmalitIOS.xcodeproj (gitignored)
 xcodebuild -project AmalitIOS.xcodeproj -scheme Amalit \
   -destination 'platform=iOS Simulator,name=iPhone 16 Pro' build
+(cd AmalitKit && swift test)   # client unit tests; stubbed, no network
 ```
 
 **Flavors** (one target and one bundle ID, `ai.amalit.app` = one App Store Connect app;

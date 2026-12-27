@@ -64,22 +64,39 @@ struct NodeDetailView: View {
                 Label(loadError, systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.secondary)
             }
-        } else if let content = detail?.content, !content.isEmpty {
-            Section("Content") {
-                MarkdownText(content)
-                    .textSelection(.enabled)
+        } else if let detail {
+            switch detail.body {
+            case .content(let content):
+                Section("Content") {
+                    MarkdownText(content)
+                        .textSelection(.enabled)
+                }
+            case .abstract(let abstract):
+                Section("Abstract") {
+                    MarkdownText(abstract)
+                        .textSelection(.enabled)
+                }
+            case .encrypted(let portalURL):
+                Section("Content") {
+                    Label("Encrypted: open it in the Portal to read it", systemImage: "lock")
+                        .foregroundStyle(.secondary)
+                    if let portalURL {
+                        Link("Open in Portal", destination: portalURL)
+                    }
+                }
+            case .encryptionUnknown:
+                Section("Content") {
+                    Label("Couldn't check whether this node is encrypted, so its content isn't shown.",
+                          systemImage: "exclamationmark.triangle")
+                        .foregroundStyle(.secondary)
+                }
+            case .empty:
+                EmptyView()
             }
-        } else if detail == nil {
+        } else {
             Section {
                 ProgressView()
                     .frame(maxWidth: .infinity)
-            }
-        } else if let abstract = detail?.abstract, !abstract.isEmpty {
-            // No body — fall back to the retrieval abstract (spec 032's
-            // abstract-fallback semantics, applied client-side).
-            Section("Abstract") {
-                MarkdownText(abstract)
-                    .textSelection(.enabled)
             }
         }
     }
