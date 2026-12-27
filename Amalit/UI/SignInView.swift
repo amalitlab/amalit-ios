@@ -43,10 +43,9 @@ struct SignInView: View {
                 // page routes its unauthenticated leg by login_provider, so
                 // the choice must happen here, before the web sheet opens.
                 VStack(spacing: 10) {
-                    // Apple's black/white styles: `.primary` turns white in dark
-                    // mode, so the label has to flip to black with it.
-                    providerButton("Continue with Apple", provider: .apple, symbol: "apple.logo",
-                                   labelColor: Color(.systemBackground))
+                    // Black in light mode, white in dark mode: the styles Apple
+                    // allows for its own sign-in button, not our accent color.
+                    providerButton("Continue with Apple", provider: .apple, symbol: "apple.logo")
                         .tint(.primary)
                     providerButton("Continue with GitHub", provider: .github, asset: "GitHubMark")
                     providerButton("Continue with Google", provider: .google, asset: "GoogleMark")
@@ -82,8 +81,7 @@ struct SignInView: View {
         _ title: String,
         provider: OAuthService.LoginProvider,
         symbol: String? = nil,
-        asset: String? = nil,
-        labelColor: Color = .white
+        asset: String? = nil
     ) -> some View {
         Button {
             state.signIn(with: provider)
@@ -93,7 +91,9 @@ struct SignInView: View {
                     Image(systemName: symbol)
                 } else if let asset {
                     // White brand glyphs generated from the portal's SVGs.
+                    // Rendered as templates so they follow the label color.
                     Image(asset)
+                        .renderingMode(.template)
                         .resizable()
                         .scaledToFit()
                         .frame(width: 18, height: 18)
@@ -101,7 +101,9 @@ struct SignInView: View {
                 Text(title)
             }
             .font(.headline)
-            .foregroundStyle(labelColor)
+            // White in light mode, black in dark mode: every button background
+            // is light in dark mode, where the default white label washes out.
+            .foregroundStyle(Color(.systemBackground))
             .frame(maxWidth: .infinity)
             .padding(.vertical, 6)
         }
