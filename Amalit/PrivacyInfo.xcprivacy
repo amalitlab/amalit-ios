@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<!-- The app performs no tracking and embeds no third-party SDKs; it talks
-	     only to the Hadron platform (srv.hadronmemory.com). Collected data is
+	     only to the Amalit platform (srv.hadronmemory.com). Collected data is
 	     the signed-in account identity, used solely for app functionality. -->
 	<key>NSPrivacyTracking</key>
 	<false/>

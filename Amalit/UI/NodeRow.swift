@@ -1,9 +1,9 @@
 import SwiftUI
-import HadronKit
+import AmalitKit
 
 /// One node search hit: name, optional description, memory · loc caption.
 struct NodeRow: View {
-    let node: HadronNode
+    let node: AmalitNode
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {

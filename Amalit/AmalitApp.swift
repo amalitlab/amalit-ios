@@ -1,8 +1,8 @@
 import SwiftUI
-import HadronKit
+import AmalitKit
 
 @main
-struct HadronApp: App {
+struct AmalitApp: App {
     @StateObject private var state = AppState()
 
     var body: some Scene {

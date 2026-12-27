@@ -1,5 +1,5 @@
 import SwiftUI
-import HadronKit
+import AmalitKit
 
 /// The signed-in root: a searchable list. Empty query shows the user's
 /// memories; an active query (≥ 2 chars, debounced in AppState) shows node
@@ -18,7 +18,7 @@ struct HomeView: View {
                     memoriesList
                 }
             }
-            .navigationTitle("Hadron")
+            .navigationTitle("Amalit")
             .searchable(
                 text: Binding(
                     get: { state.searchQuery },
@@ -29,7 +29,7 @@ struct HomeView: View {
             .navigationDestination(for: Memory.self) { memory in
                 MemoryDetailView(memory: memory)
             }
-            .navigationDestination(for: HadronNode.self) { node in
+            .navigationDestination(for: AmalitNode.self) { node in
                 NodeDetailView(node: node)
             }
             .navigationDestination(isPresented: $showAbout) {
@@ -53,7 +53,7 @@ struct HomeView: View {
             ContentUnavailableView {
                 Label("No Memories Yet", systemImage: "brain")
             } description: {
-                Text("Create your first memory on the Hadron portal — it will appear here, ready to search.")
+                Text("Create your first memory on the Amalit portal — it will appear here, ready to search.")
             } actions: {
                 Link(destination: AppState.config.portalBaseURL.appendingPathComponent("app")) {
                     Text("Open the Portal")
@@ -123,7 +123,7 @@ struct HomeView: View {
                 avatarLabel
             }
             .confirmationDialog(
-                "Sign out of Hadron?",
+                "Sign out of Amalit?",
                 isPresented: $showSignOutConfirmation,
                 titleVisibility: .visible
             ) {

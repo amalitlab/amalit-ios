@@ -1,13 +1,13 @@
 import SwiftUI
-import HadronKit
+import AmalitKit
 
 /// Full-detail view of one node: metadata, description, and the markdown
-/// content body, fetched view-locally via `HadronClient.node(ref:)`.
+/// content body, fetched view-locally via `AmalitClient.node(ref:)`.
 struct NodeDetailView: View {
     @EnvironmentObject private var state: AppState
-    let node: HadronNode
+    let node: AmalitNode
 
-    @State private var detail: HadronNodeDetail?
+    @State private var detail: AmalitNodeDetail?
     @State private var loadError: String?
 
     var body: some View {
