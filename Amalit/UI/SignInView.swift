@@ -20,7 +20,7 @@ struct SignInView: View {
             Text("Amalit")
                 .font(.largeTitle.bold())
 
-            Text("Knowledge lego-style")
+            Text("My memory. Secure. Any AI.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -43,7 +43,10 @@ struct SignInView: View {
                 // page routes its unauthenticated leg by login_provider, so
                 // the choice must happen here, before the web sheet opens.
                 VStack(spacing: 10) {
-                    providerButton("Continue with Apple", provider: .apple, symbol: "apple.logo")
+                    // Apple's black/white styles: `.primary` turns white in dark
+                    // mode, so the label has to flip to black with it.
+                    providerButton("Continue with Apple", provider: .apple, symbol: "apple.logo",
+                                   labelColor: Color(.systemBackground))
                         .tint(.primary)
                     providerButton("Continue with GitHub", provider: .github, asset: "GitHubMark")
                     providerButton("Continue with Google", provider: .google, asset: "GoogleMark")
@@ -79,7 +82,8 @@ struct SignInView: View {
         _ title: String,
         provider: OAuthService.LoginProvider,
         symbol: String? = nil,
-        asset: String? = nil
+        asset: String? = nil,
+        labelColor: Color = .white
     ) -> some View {
         Button {
             state.signIn(with: provider)
@@ -97,6 +101,7 @@ struct SignInView: View {
                 Text(title)
             }
             .font(.headline)
+            .foregroundStyle(labelColor)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 6)
         }
