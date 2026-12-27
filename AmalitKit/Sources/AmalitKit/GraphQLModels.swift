@@ -8,9 +8,12 @@ public struct Memory: Decodable, Identifiable, Hashable, Sendable {
     public let shortDescription: String?
     /// Memory class: system | app | knowledge | personal | group | private.
     public let memoryClass: String?
+    /// Nodes keep a readable name, loc and description, but their `content`
+    /// and `abstract` are ciphertext to this app, which holds no memory key.
+    public let isEncrypted: Bool
 
     private enum CodingKeys: String, CodingKey {
-        case id, urn, name, shortDescription
+        case id, urn, name, shortDescription, isEncrypted
         case memoryClass = "class"
     }
 }
@@ -32,6 +35,7 @@ public struct AmalitNode: Decodable, Identifiable, Hashable, Sendable {
     public struct NodeMemory: Decodable, Hashable, Sendable {
         public let urn: String
         public let name: String
+        public let isEncrypted: Bool
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -48,18 +52,46 @@ public struct AmalitNodeDetail: Decodable, Identifiable, Hashable, Sendable {
     public let name: String
     public let description: String?
     /// Retrieval-surface summary (spec 032); may be stale relative to content.
-    public let abstract: String?
-    /// Markdown body. Nil/empty for structural nodes.
-    public let content: String?
+    /// Never fetched for an encrypted memory.
+    public internal(set) var abstract: String?
+    /// Markdown body. Nil/empty for structural nodes, and never fetched for an
+    /// encrypted memory.
+    public internal(set) var content: String?
     public let nodeType: String
     public let tags: [String]?
     public let updatedAt: String?
     public let nodeURN: String?
-    public let memory: AmalitNode.NodeMemory?
+    /// The server's own portal link; nil when it has no portal origin.
+    public let portalUrl: String?
+    public internal(set) var memory: AmalitNode.NodeMemory?
 
     private enum CodingKeys: String, CodingKey {
-        case id, loc, name, description, abstract, content, nodeType, tags, updatedAt, memory
+        case id, loc, name, description, abstract, content, nodeType, tags, updatedAt, portalUrl, memory
         case nodeURN = "urn"
+    }
+
+    /// What the detail screen shows below the metadata.
+    public enum Body: Equatable, Sendable {
+        case content(String)
+        /// No content: the abstract stands in for it (spec 032).
+        case abstract(String)
+        case encrypted(portalURL: URL?)
+        /// The server didn't say whether the memory is encrypted, so the
+        /// protected fields were not requested.
+        case encryptionUnknown
+        case empty
+    }
+
+    /// Decided by the memory's `isEncrypted` alone. The ciphertext prefix is
+    /// not a stable contract, so it is never inspected.
+    public var body: Body {
+        guard let memory else { return .encryptionUnknown }
+        if memory.isEncrypted {
+            return .encrypted(portalURL: portalUrl.flatMap(URL.init(string:)))
+        }
+        if let content, !content.isEmpty { return .content(content) }
+        if let abstract, !abstract.isEmpty { return .abstract(abstract) }
+        return .empty
     }
 }
 

@@ -64,7 +64,7 @@ public struct AmalitClient {
         query($filter: MemoryFilter, $limit: Int, $offset: Int) {
           memories(filter: $filter, limit: $limit, offset: $offset) {
             total
-            items { id urn name shortDescription class }
+            items { id urn name shortDescription class isEncrypted }
           }
         }
         """
@@ -115,17 +115,46 @@ public struct AmalitClient {
     /// Fetch one node's full detail. `ref` accepts a node PK or a
     /// fully-qualified URN; denied and missing both come back nil (the server
     /// deliberately doesn't distinguish them on this surface).
+    ///
+    /// Two requests on purpose: in an encrypted memory `content` and
+    /// `abstract` are ciphertext, so the encryption state is read first and
+    /// those fields are requested only when the memory is not encrypted.
     public func node(ref: String) async throws -> AmalitNodeDetail? {
         struct Payload: Decodable { let node: AmalitNodeDetail? }
         let query = """
         query($ref: ID!) {
           node(ref: $ref) {
-            id loc name description abstract content nodeType tags updatedAt urn
-            memory { urn name }
+            id loc name description nodeType tags updatedAt urn portalUrl
+            memory { urn name isEncrypted }
           }
         }
         """
-        return try await run(query, Payload.self, variables: ["ref": ref]).node
+        guard var node = try await run(query, Payload.self, variables: ["ref": ref]).node else {
+            return nil
+        }
+        guard node.memory?.isEncrypted == false else { return node }
+
+        struct ProtectedFields: Decodable {
+            let abstract: String?
+            let content: String?
+            let memory: AmalitNode.NodeMemory?
+        }
+        struct ProtectedPayload: Decodable { let node: ProtectedFields? }
+        let protectedQuery = """
+        query($ref: ID!) {
+          node(ref: $ref) { abstract content memory { urn name isEncrypted } }
+        }
+        """
+        guard let fields = try await run(
+            protectedQuery, ProtectedPayload.self, variables: ["ref": ref]
+        ).node else { return nil }
+        // The memory may have been encrypted between the two requests: the
+        // newer state wins, and ciphertext is dropped.
+        node.memory = fields.memory
+        guard fields.memory?.isEncrypted == false else { return node }
+        node.abstract = fields.abstract
+        node.content = fields.content
+        return node
     }
 
     public func findNodes(search: String, limit: Int = 50) async throws -> [AmalitNode] {
@@ -195,7 +224,7 @@ public struct AmalitClient {
     }
 
     private static let nodeFields = """
-    id loc name description nodeType urn memory { urn name }
+    id loc name description nodeType urn memory { urn name isEncrypted }
     """
 
     /// findNodes envelope: a scored-hit list. The app only needs the nodes, so

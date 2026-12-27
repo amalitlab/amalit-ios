@@ -19,6 +19,11 @@ let package = Package(
                 // Migrate to Swift 6 mode together with both apps.
                 .swiftLanguageMode(.v5)
             ]
-        )
+        ),
+        .testTarget(
+            name: "AmalitKitTests",
+            dependencies: ["AmalitKit"],
+            swiftSettings: [.swiftLanguageMode(.v5)]
+        ),
     ]
 )
