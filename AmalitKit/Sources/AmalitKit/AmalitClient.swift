@@ -89,7 +89,7 @@ public struct AmalitClient {
         }
         """
         var filter: [String: Any] = ["isRunnable": true]
-        if let memoryId { filter["memoryIds"] = [memoryId] }
+        if let memoryId { filter["memoryRefs"] = [memoryId] }
         let variables: [String: Any] = ["filter": filter, "limit": limit]
         return try await run(query, Payload.self, variables: variables).findNodes.nodes
     }
@@ -106,7 +106,7 @@ public struct AmalitClient {
         }
         """
         let variables: [String: Any] = [
-            "filter": ["memoryIds": [memoryId]],
+            "filter": ["memoryRefs": [memoryId]],
             "limit": limit,
         ]
         return try await run(query, Payload.self, variables: variables).findNodes.nodes
