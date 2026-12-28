@@ -60,6 +60,13 @@ public struct AmalitClientConfig: Sendable {
     /// sign-in and comes back here. Bare `/app` has no page (it answers 404).
     public var portalAppURL: URL { portalBaseURL.appendingPathComponent("app/dashboard") }
 
+    /// The portal's account page: profile, and deleting the account.
+    public var portalAccountURL: URL { portalBaseURL.appendingPathComponent("app/account") }
+
+    /// The server's name as people know it: the portal's host ("us.amalit.ai"),
+    /// not the API's.
+    public var serverName: String { portalBaseURL.host ?? portalBaseURL.absoluteString }
+
     /// Build the shareable portal URL for a fully-qualified entity URN.
     /// e.g. `https://amalit.ai/app/u/hrn:node:org:memory:loc`
     public func portalURL(forURN urn: String) -> URL? {
