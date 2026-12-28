@@ -7,6 +7,7 @@ import AmalitKit
 struct HomeView: View {
     @EnvironmentObject private var state: AppState
     @State private var showSignOutConfirmation = false
+    @State private var showAccount = false
     @State private var showAbout = false
 
     var body: some View {
@@ -31,6 +32,9 @@ struct HomeView: View {
             }
             .navigationDestination(for: AmalitNode.self) { node in
                 NodeDetailView(node: node)
+            }
+            .navigationDestination(isPresented: $showAccount) {
+                AccountView()
             }
             .navigationDestination(isPresented: $showAbout) {
                 AboutView()
@@ -106,12 +110,12 @@ struct HomeView: View {
                         Link(destination: AppState.config.portalAppURL) {
                             Label("Open Portal", systemImage: "safari")
                         }
-                        // Account management (incl. the App Store-required
-                        // deletion affordance) lives in the portal.
-                        Link(destination: AppState.config.portalBaseURL.appendingPathComponent("app/account")) {
-                            Label("Manage Account", systemImage: "person.text.rectangle")
-                        }
                     }
+                }
+                // Outside the section above, so account management stays reachable
+                // when `me` could not be loaded.
+                Button("Account", systemImage: "person.text.rectangle") {
+                    showAccount = true
                 }
                 Button("About", systemImage: "info.circle") {
                     showAbout = true
