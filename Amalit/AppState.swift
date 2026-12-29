@@ -38,12 +38,12 @@ final class AppState: ObservableObject {
 
     @Published var authState: AuthState = .signedOut
     @Published var me: MeUser?
-    @Published var memories: [Memory] = []
-    /// Ids of memories the user reaches via a MemoryShare grant (badged in the list).
-    @Published var sharedMemoryIds: Set<String> = []
-    @Published var searchResults: [AmalitNode] = []
+    let memories = PagedList<Memory>()
+    /// The two halves of a search: memories by name, nodes by text.
+    let memoryMatches = PagedList<Memory>()
+    let nodeMatches = PagedList<AmalitNode>()
     @Published var searchQuery: String = ""
-    @Published var isLoading = false
+    /// The first page of both search halves is on its way.
     @Published var isSearching = false
     @Published var errorMessage: String?
 
@@ -52,6 +52,10 @@ final class AppState: ObservableObject {
     private var searchTask: Task<Void, Never>?
 
     init() {
+        let onError = { [weak self] (error: Error) -> Void in self?.signOutIfUnauthorized(error) }
+        memories.onError = onError
+        memoryMatches.onError = onError
+        nodeMatches.onError = onError
         if keychain.get(.accessToken) != nil {
             authState = .signedIn
             Task { await loadAll() }
@@ -104,9 +108,11 @@ final class AppState: ObservableObject {
     /// it would re-register on next sign-in and burn the DCR rate limit.
     func signOut() {
         keychain.delete(.accessToken)
+        searchTask?.cancel()
         me = nil
-        memories = []
-        searchResults = []
+        memories.reset()
+        memoryMatches.reset()
+        nodeMatches.reset()
         searchQuery = ""
         isSearching = false
         errorMessage = nil
@@ -115,27 +121,21 @@ final class AppState: ObservableObject {
 
     // MARK: - Data loading
 
+    /// Load the user and the first page of memories. Memories already on
+    /// screen stay until the new page replaces them.
     func loadAll() async {
-        guard let client, !isLoading else { return }
-        isLoading = true
+        guard let client else { return }
         errorMessage = nil
-        defer { isLoading = false }
+        memories.start(client.memories(), keepingItems: true)
+        async let firstPage: Void = memories.loadMore()
         do {
-            async let meResult = client.me()
-            async let ownResult = client.myMemories()
-            async let sharedResult = client.sharedMemories()
-            self.me = try await meResult
-            // Merge the default surface with shared-with-me grants (the
-            // server keeps those behind an explicit filter); dedupe by id.
-            let own = try await ownResult
-            let shared = try await sharedResult
-            let ownIds = Set(own.map(\.id))
-            self.sharedMemoryIds = Set(shared.map(\.id)).subtracting(ownIds)
-            self.memories = (own + shared.filter { !ownIds.contains($0.id) })
-                .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+            let user = try await client.me()
+            // The user may have signed out (and in again) meanwhile.
+            if client.token == self.client?.token { me = user }
         } catch {
-            handle(error)
+            if client.token == self.client?.token { handle(error) }
         }
+        await firstPage
     }
 
     func refresh() {
@@ -145,11 +145,16 @@ final class AppState: ObservableObject {
     // MARK: - Search (debounced)
 
     func search(_ query: String) {
-        searchQuery = query
-        searchTask?.cancel()
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        // The search field reports its text again when it loses focus (a tap
+        // on a result): keep the results and the pages loaded so far.
+        let isUnchanged = trimmed == searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        searchQuery = query
+        guard !isUnchanged else { return }
+        searchTask?.cancel()
+        memoryMatches.reset()
+        nodeMatches.reset()
         guard trimmed.count >= 2 else {
-            searchResults = []
             isSearching = false
             return
         }
@@ -157,16 +162,15 @@ final class AppState: ObservableObject {
         searchTask = Task {
             try? await Task.sleep(for: .milliseconds(300))
             guard !Task.isCancelled, let client else { return }
-            do {
-                let results = try await client.findNodes(search: trimmed)
-                guard !Task.isCancelled else { return }
-                self.searchResults = results
-                self.isSearching = false
-            } catch {
-                guard !Task.isCancelled else { return }
-                self.isSearching = false
-                handle(error)
-            }
+            memoryMatches.start(client.memories(named: trimmed))
+            nodeMatches.start(client.nodes(matching: trimmed))
+            // Show both together: memories arriving late would push the nodes
+            // down under the user's finger.
+            async let memoriesReady: Void = memoryMatches.loadMore()
+            async let nodesReady: Void = nodeMatches.loadMore()
+            _ = await (memoriesReady, nodesReady)
+            guard !Task.isCancelled else { return }
+            isSearching = false
         }
     }
 
@@ -178,12 +182,18 @@ final class AppState: ObservableObject {
     // MARK: - Error handling
 
     private func handle(_ error: Error) {
-        if case AmalitError.unauthorized = error {
-            // signOut() clears errorMessage, so set the message afterwards.
-            signOut()
-            errorMessage = AmalitError.unauthorized.localizedDescription
-        } else {
+        if !signOutIfUnauthorized(error) {
             errorMessage = error.localizedDescription
         }
+    }
+
+    /// A rejected token ends the session. Lists show every other error in place.
+    @discardableResult
+    func signOutIfUnauthorized(_ error: Error) -> Bool {
+        guard case AmalitError.unauthorized = error else { return false }
+        // signOut() clears errorMessage, so set the message afterwards.
+        signOut()
+        errorMessage = AmalitError.unauthorized.localizedDescription
+        return true
     }
 }

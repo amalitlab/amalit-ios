@@ -4,7 +4,6 @@ import AmalitKit
 /// One memory in the home list: name, optional description, class badge.
 struct MemoryRow: View {
     let memory: Memory
-    var isShared = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
@@ -15,7 +14,7 @@ struct MemoryRow: View {
                 if let memoryClass = memory.memoryClass {
                     badge(memoryClass, style: AnyShapeStyle(.tint))
                 }
-                if isShared {
+                if memory.isShared {
                     badge("shared", style: AnyShapeStyle(.secondary))
                 }
             }

@@ -42,38 +42,120 @@ public struct AmalitClient {
         return try await run(query, Payload.self).me
     }
 
-    public func myMemories() async throws -> [Memory] {
-        try await memoriesList(sharedWithMe: false)
+    // MARK: Lists (all paged)
+
+    public static let pageSize = 50
+    /// Memories matching a search sit above the nodes, so they come in small
+    /// pages that leave the nodes in reach.
+    public static let memoryMatchPageSize = 10
+
+    /// Every memory the user can read, in name order: the default surface
+    /// merged with the memories other users shared with them. The server keeps
+    /// those behind the explicit `sharedWithMe` filter, so they are two lists.
+    @MainActor
+    public func memories() -> any PageSource<Memory> {
+        MergedPager(
+            OffsetPager { try await memoriesPage(sharedWithMe: false, offset: $0) },
+            OffsetPager { try await memoriesPage(sharedWithMe: true, offset: $0) },
+            rightComesFirst: { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        )
     }
 
-    /// Memories another user granted to the caller (MemoryShare). NOT part of
-    /// the default `memories()` surface — the server keeps grants behind the
-    /// explicit `sharedWithMe` filter, so a complete "everything I can read"
-    /// list must merge both calls.
-    public func sharedMemories() async throws -> [Memory] {
-        try await memoriesList(sharedWithMe: true)
+    /// Memories whose name contains `name`: exact matches first, then names
+    /// starting with it, then the rest.
+    @MainActor
+    public func memories(named name: String) -> any PageSource<Memory> {
+        OffsetPager { try await memoryMatchesPage(name: name, offset: $0) }
     }
 
-    private func memoriesList(sharedWithMe: Bool) async throws -> [Memory] {
+    /// One memory's nodes in loc order, so the tree order is stable.
+    @MainActor
+    public func nodes(inMemory memoryId: String) -> any PageSource<AmalitNode> {
+        OffsetPager { try await memoryNodesPage(memoryId: memoryId, offset: $0) }
+    }
+
+    /// Nodes whose text matches `search`, best match first.
+    @MainActor
+    public func nodes(matching search: String) -> any PageSource<AmalitNode> {
+        OffsetPager { try await matchingNodesPage(search: search, offset: $0) }
+    }
+
+    private static let memoryFields = "id urn name shortDescription class isEncrypted"
+
+    private func memoriesPage(sharedWithMe: Bool, offset: Int) async throws -> ListPage<Memory> {
         struct Payload: Decodable { let memories: Page<Memory> }
-        // Uniform read surface (amalit-server #473): memories() replaces
-        // myMemories and returns an { items, total } page (limit cap 200).
-        // The old query returned the complete list, so offset-page until the
-        // envelope's total is reached — the apps show all memories.
         let query = """
         query($filter: MemoryFilter, $limit: Int, $offset: Int) {
           memories(filter: $filter, limit: $limit, offset: $offset) {
             total
-            items { id urn name shortDescription class isEncrypted }
+            items { \(Self.memoryFields) }
           }
         }
         """
-        return try await fetchAllPages { limit, offset in
-            var variables: [String: Any] = ["limit": limit, "offset": offset]
-            // Omitted (not null/false) when unset — the default surface.
-            if sharedWithMe { variables["filter"] = ["sharedWithMe": true] }
-            return try await run(query, Payload.self, variables: variables).memories
+        var variables: [String: Any] = ["limit": Self.pageSize, "offset": offset]
+        // Omitted (not null/false) when unset — the default surface.
+        if sharedWithMe { variables["filter"] = ["sharedWithMe": true] }
+        let page = try await run(query, Payload.self, variables: variables).memories
+        let items = page.items.map { memory in
+            var memory = memory
+            memory.isShared = sharedWithMe
+            return memory
         }
+        return ListPage(items: items, total: page.total, hasMore: offset + items.count < page.total)
+    }
+
+    private func memoryMatchesPage(name: String, offset: Int) async throws -> ListPage<Memory> {
+        struct Hit: Decodable { let id: String }
+        struct Result: Decodable { let hits: [Hit]; let total: Int }
+        struct Payload: Decodable { let globalSearch: Result }
+        // `memories` has no name filter; globalSearch has, and ranks. It takes
+        // the text literally (no boolean grammar). Name only: the default also
+        // matches URNs, where one organization name matches all its memories.
+        let query = """
+        query($query: String!, $limit: Int, $offset: Int) {
+          globalSearch(query: $query, entityTypes: [memory], fields: [name], limit: $limit, offset: $offset) {
+            total
+            hits { id }
+          }
+        }
+        """
+        let variables: [String: Any] = [
+            "query": name, "limit": Self.memoryMatchPageSize, "offset": offset,
+        ]
+        let result = try await run(query, Payload.self, variables: variables).globalSearch
+        return ListPage(
+            items: try await memories(ids: result.hits.map(\.id)),
+            rowCount: result.hits.count,
+            total: result.total,
+            hasMore: offset + result.hits.count < result.total
+        )
+    }
+
+    /// The memories with these ids, in this order, in one request. A hit
+    /// carries neither the class nor the encryption state, so they are read
+    /// here. A memory that is gone or no longer readable is left out.
+    private func memories(ids: [String]) async throws -> [Memory] {
+        guard !ids.isEmpty else { return [] }
+        struct Match: Decodable {
+            struct Share: Decodable { let role: String }
+            let memory: Memory
+            private enum CodingKeys: String, CodingKey { case myShare }
+            init(from decoder: Decoder) throws {
+                var memory = try Memory(from: decoder)
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                memory.isShared = try container.decodeIfPresent(Share.self, forKey: .myShare) != nil
+                self.memory = memory
+            }
+        }
+        let parameters = ids.indices.map { "$m\($0): ID!" }.joined(separator: ", ")
+        let selections = ids.indices
+            .map { "m\($0): memory(ref: $m\($0)) { \(Self.memoryFields) myShare { role } }" }
+            .joined(separator: "\n")
+        let variables = Dictionary(uniqueKeysWithValues: ids.enumerated().map { ("m\($0)", $1) })
+        let found = try await run(
+            "query(\(parameters)) {\n\(selections)\n}", [String: Match?].self, variables: variables
+        )
+        return ids.indices.compactMap { (found["m\($0)"] ?? nil)?.memory }
     }
 
     public func taskNodes(memoryId: String? = nil, limit: Int = 200) async throws -> [AmalitNode] {
@@ -94,22 +176,22 @@ public struct AmalitClient {
         return try await run(query, Payload.self, variables: variables).findNodes.nodes
     }
 
-    /// Browse a single memory's nodes (no search query — a deterministic
-    /// filtered list, sorted by loc so the tree order is stable).
-    public func memoryNodes(memoryId: String, limit: Int = 200) async throws -> [AmalitNode] {
+    private func memoryNodesPage(memoryId: String, offset: Int) async throws -> ListPage<AmalitNode> {
         struct Payload: Decodable { let findNodes: FindNodesResult }
         let query = """
-        query($filter: NodeFilter, $limit: Int) {
-          findNodes(filter: $filter, sort: loc, limit: $limit) {
+        query($filter: NodeFilter, $limit: Int, $offset: Int) {
+          findNodes(filter: $filter, sort: loc, limit: $limit, offset: $offset) {
+            hasMore
             hits { node { \(Self.nodeFields) } }
           }
         }
         """
         let variables: [String: Any] = [
             "filter": ["memoryRefs": [memoryId]],
-            "limit": limit,
+            "limit": Self.pageSize,
+            "offset": offset,
         ]
-        return try await run(query, Payload.self, variables: variables).findNodes.nodes
+        return try await run(query, Payload.self, variables: variables).findNodes.page
     }
 
     /// Fetch one node's full detail. `ref` accepts a node PK or a
@@ -157,13 +239,13 @@ public struct AmalitClient {
         return node
     }
 
-    public func findNodes(search: String, limit: Int = 50) async throws -> [AmalitNode] {
+    private func matchingNodesPage(search: String, offset: Int) async throws -> ListPage<AmalitNode> {
         // The search box is free-form text, but findNodes' keyword mode
         // parses a boolean query grammar — send a literal-safe form so no
         // user input is rejected as malformed syntax.
         let safe = Self.literalSafeQuery(search)
         do {
-            return try await keywordSearch(safe, limit: limit)
+            return try await keywordSearch(safe, offset: offset)
         } catch AmalitError.badUserInput(let message) {
             // Defensive backstop: if the sanitizer missed a parser edge case,
             // retry once with the whole input as a quoted phrase (the
@@ -171,23 +253,24 @@ public struct AmalitClient {
             // error dialog.
             let quoted = Self.quotedPhrase(search)
             guard quoted != safe else { throw AmalitError.badUserInput(message) }
-            return try await keywordSearch(quoted, limit: limit)
+            return try await keywordSearch(quoted, offset: offset)
         }
     }
 
-    private func keywordSearch(_ search: String, limit: Int) async throws -> [AmalitNode] {
+    private func keywordSearch(_ search: String, offset: Int) async throws -> ListPage<AmalitNode> {
         struct Payload: Decodable { let findNodes: FindNodesResult }
         // mode:keyword keeps the old substring-search intent (now stemmed,
         // relevance-ranked Postgres FTS) without pulling in the vector index.
         let query = """
-        query($query: String, $limit: Int) {
-          findNodes(query: $query, mode: keyword, limit: $limit) {
+        query($query: String, $limit: Int, $offset: Int) {
+          findNodes(query: $query, mode: keyword, limit: $limit, offset: $offset) {
+            hasMore
             hits { node { \(Self.nodeFields) } }
           }
         }
         """
-        let variables: [String: Any] = ["query": search, "limit": limit]
-        return try await run(query, Payload.self, variables: variables).findNodes.nodes
+        let variables: [String: Any] = ["query": search, "limit": Self.pageSize, "offset": offset]
+        return try await run(query, Payload.self, variables: variables).findNodes.page
     }
 
     // MARK: Boolean-query sanitizing
@@ -232,7 +315,13 @@ public struct AmalitClient {
     private struct FindNodesResult: Decodable {
         struct Hit: Decodable { let node: AmalitNode }
         let hits: [Hit]
+        let hasMore: Bool?
         var nodes: [AmalitNode] { hits.map(\.node) }
+        /// Without the server's word (null for some searches), a full page
+        /// means there may be more. This surface never reports a total.
+        var page: ListPage<AmalitNode> {
+            ListPage(items: nodes, hasMore: hasMore ?? (hits.count >= AmalitClient.pageSize))
+        }
     }
 
     /// Uniform { items, total } page envelope shared by every find-many query
@@ -240,25 +329,6 @@ public struct AmalitClient {
     private struct Page<Item: Decodable>: Decodable {
         let items: [Item]
         let total: Int
-    }
-
-    /// Accumulate offset pages from a #473 find-many query until the
-    /// envelope's `total` is reached (or a short/empty page says the server
-    /// has no more). `maxPages` is a defensive cap on round-trips so a
-    /// misbehaving `total` can never loop forever: 25 × 200 = 5,000 items,
-    /// far beyond what the apps can usefully show.
-    private func fetchAllPages<Item>(
-        pageSize: Int = 200,
-        maxPages: Int = 25,
-        fetch: (_ limit: Int, _ offset: Int) async throws -> Page<Item>
-    ) async throws -> [Item] {
-        var items: [Item] = []
-        for _ in 0..<maxPages {
-            let page = try await fetch(pageSize, items.count)
-            items.append(contentsOf: page.items)
-            if page.items.count < pageSize || items.count >= page.total { break }
-        }
-        return items
     }
 
     // MARK: Transport

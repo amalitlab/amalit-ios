@@ -11,6 +11,8 @@ public struct Memory: Decodable, Identifiable, Hashable, Sendable {
     /// Nodes keep a readable name, loc and description, but their `content`
     /// and `abstract` are ciphertext to this app, which holds no memory key.
     public let isEncrypted: Bool
+    /// Another user shared this memory with the caller. Set by the client.
+    public internal(set) var isShared = false
 
     private enum CodingKeys: String, CodingKey {
         case id, urn, name, shortDescription, isEncrypted

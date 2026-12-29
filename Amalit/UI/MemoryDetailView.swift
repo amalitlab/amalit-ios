@@ -6,8 +6,7 @@ struct MemoryDetailView: View {
     @EnvironmentObject private var state: AppState
     let memory: Memory
 
-    @State private var nodes: [AmalitNode]?
-    @State private var loadError: String?
+    @StateObject private var nodes = PagedList<AmalitNode>()
 
     var body: some View {
         List {
@@ -43,40 +42,29 @@ struct MemoryDetailView: View {
 
     @ViewBuilder
     private var nodesSection: some View {
-        if let loadError {
-            Section {
-                Label(loadError, systemImage: "exclamationmark.triangle")
+        if nodes.isEmpty {
+            Section("Nodes") {
+                Text("No nodes yet.")
                     .foregroundStyle(.secondary)
             }
-        } else if let nodes {
-            if nodes.isEmpty {
-                Section("Nodes") {
-                    Text("No nodes yet.")
-                        .foregroundStyle(.secondary)
-                }
-            } else {
-                Section("Nodes (\(nodes.count))") {
-                    ForEach(nodes) { node in
-                        NavigationLink(value: node) {
-                            NodeRow(node: node)
-                        }
+        } else {
+            // The server has no count for a memory's nodes, so the number
+            // appears once the whole list is loaded.
+            Section(nodes.total.map { "Nodes (\($0))" } ?? "Nodes") {
+                ForEach(nodes.items) { node in
+                    NavigationLink(value: node) {
+                        NodeRow(node: node)
                     }
                 }
-            }
-        } else {
-            Section {
-                ProgressView()
-                    .frame(maxWidth: .infinity)
+                LoadMoreRow(list: nodes)
             }
         }
     }
 
     private func loadNodes() async {
-        guard nodes == nil, let client = state.client else { return }
-        do {
-            nodes = try await client.memoryNodes(memoryId: memory.id)
-        } catch {
-            loadError = error.localizedDescription
-        }
+        guard !nodes.isStarted, let client = state.client else { return }
+        nodes.onError = { [weak state] in state?.signOutIfUnauthorized($0) }
+        nodes.start(client.nodes(inMemory: memory.id))
+        await nodes.loadMore()
     }
 }
