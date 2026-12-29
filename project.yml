@@ -54,13 +54,13 @@ targets:
       # cached OAuth client id or token to the other.
       configs:
         Debug Production: &production
-          APP_DISPLAY_NAME: Amalit
+          APP_DISPLAY_NAME: Amalit Go
           AMALIT_ENVIRONMENT: production
           AMALIT_API_BASE_URL: https://api-us.amalit.ai
           AMALIT_PORTAL_BASE_URL: https://us.amalit.ai
         Release Production: *production
         Debug Staging: &staging
-          APP_DISPLAY_NAME: Amalit Staging
+          APP_DISPLAY_NAME: Amalit Go Staging
           AMALIT_ENVIRONMENT: staging
           AMALIT_API_BASE_URL: https://amalit-staging-api.baragaun.com
           AMALIT_PORTAL_BASE_URL: https://amalit-staging.baragaun.com
@@ -69,6 +69,8 @@ targets:
       path: Amalit/Info.plist
       properties:
         CFBundleDisplayName: $(APP_DISPLAY_NAME)
+        # iOS shows this one in its "Wants to Use … to Sign In" prompt.
+        CFBundleName: Amalit Go
         # Without these, XcodeGen writes a literal 1.0 / 1 and the version
         # build settings above never reach the app.
         CFBundleShortVersionString: $(MARKETING_VERSION)
