@@ -2,8 +2,8 @@ import SwiftUI
 import AmalitKit
 
 /// The signed-in root: a searchable list. Empty query shows the user's
-/// memories; an active query (≥ 2 chars, debounced in AppState) shows node
-/// search results.
+/// memories; an active query (≥ 2 chars, debounced in AppState) shows the
+/// matching memories, then the matching nodes.
 struct HomeView: View {
     @EnvironmentObject private var state: AppState
     @State private var showSignOutConfirmation = false
@@ -14,9 +14,9 @@ struct HomeView: View {
         NavigationStack {
             Group {
                 if state.isSearchActive {
-                    searchResults
+                    SearchResultsView(memories: state.memoryMatches, nodes: state.nodeMatches)
                 } else {
-                    memoriesList
+                    MemoriesListView(memories: state.memories)
                 }
             }
             .navigationTitle("Amalit")
@@ -42,58 +42,6 @@ struct HomeView: View {
             .toolbar { accountMenu }
             .refreshable { await state.loadAll() }
             .overlay(alignment: .bottom) { errorBanner }
-        }
-    }
-
-    // MARK: - Memories
-
-    @ViewBuilder
-    private var memoriesList: some View {
-        if state.isLoading && state.memories.isEmpty {
-            ProgressView("Loading…")
-        } else if state.memories.isEmpty {
-            // A fresh account lands here (sign-in auto-creates one) — make
-            // the empty state a starting point, not a dead end.
-            ContentUnavailableView {
-                Label("No Memories Yet", systemImage: "brain")
-            } description: {
-                Text("Create your first memory on the Amalit portal — it will appear here, ready to search.")
-            } actions: {
-                Link(destination: AppState.config.portalAppURL) {
-                    Text("Open the Portal")
-                }
-                .buttonStyle(.borderedProminent)
-            }
-        } else {
-            List {
-                Section("Memories (\(state.memories.count))") {
-                    ForEach(state.memories) { memory in
-                        NavigationLink(value: memory) {
-                            MemoryRow(
-                                memory: memory,
-                                isShared: state.sharedMemoryIds.contains(memory.id)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    // MARK: - Search results
-
-    @ViewBuilder
-    private var searchResults: some View {
-        if state.isSearching {
-            ProgressView("Searching…")
-        } else if state.searchResults.isEmpty {
-            ContentUnavailableView.search(text: state.searchQuery)
-        } else {
-            List(state.searchResults) { node in
-                NavigationLink(value: node) {
-                    NodeRow(node: node)
-                }
-            }
         }
     }
 

@@ -48,17 +48,18 @@ final class EncryptedNodeTests: XCTestCase {
         XCTAssertEqual(node?.abstract, "Summary")
     }
 
+    @MainActor
     func testMemoryAndNodeListsRequestEncryptionState() async throws {
         StubServer.start { request in
             request.query.contains("memories(")
                 ? #"{"data":{"memories":{"total":0,"items":[]}}}"#
                 : #"{"data":{"findNodes":{"hits":[]}}}"#
         }
-        _ = try await client.myMemories()
-        _ = try await client.memoryNodes(memoryId: "m1")
-        _ = try await client.findNodes(search: "word")
+        _ = try await client.memories().next()
+        _ = try await client.nodes(inMemory: "m1").next()
+        _ = try await client.nodes(matching: "word").next()
 
-        XCTAssertEqual(StubServer.requests.count, 3)
+        XCTAssertEqual(StubServer.requests.count, 4)
         for request in StubServer.requests {
             XCTAssertTrue(request.query.contains("isEncrypted"), request.query)
             XCTAssertFalse(requestsProtectedFields(request.query), request.query)
