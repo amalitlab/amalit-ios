@@ -19,7 +19,7 @@ struct HomeView: View {
                     MemoriesListView(memories: state.memories)
                 }
             }
-            .navigationTitle("Amalit")
+            .navigationTitle("Amalit Go")
             .searchable(
                 text: Binding(
                     get: { state.searchQuery },
@@ -75,7 +75,7 @@ struct HomeView: View {
                 avatarLabel
             }
             .confirmationDialog(
-                "Sign out of Amalit?",
+                "Sign out of Amalit Go?",
                 isPresented: $showSignOutConfirmation,
                 titleVisibility: .visible
             ) {

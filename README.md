@@ -1,6 +1,6 @@
-# Amalit for iOS
+# Amalit Go for iOS
 
-Native iOS client for the [Amalit](https://amalit.ai) knowledge-memory
+Amalit Go is the native iOS client for the [Amalit](https://amalit.ai) knowledge-memory
 platform. v1 scope: sign in with your Amalit account and search across your
 memories.
 
@@ -30,7 +30,7 @@ Pick the environment with the scheme:
 
 - `Amalit` — production (`api-us.amalit.ai`).
 - `Amalit Staging` — staging (`amalit-staging-api.baragaun.com`), shown as
-  "Amalit Staging" on the home screen.
+  "Amalit Go Staging" on the home screen.
 
 Both use bundle ID `ai.amalit.app`, so they are one App Store Connect app: upload
 staging builds for TestFlight testers and production builds for release. Only one

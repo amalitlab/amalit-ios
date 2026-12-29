@@ -30,7 +30,7 @@ final class AppState: ObservableObject {
             baseURL: env.apiBaseURL,
             callbackScheme: bundleID,
             redirectURI: "\(bundleID)://oauth-callback",
-            clientName: env.isProduction ? "Amalit for iOS" : "Amalit for iOS (\(env.name))",
+            clientName: env.isProduction ? "Amalit Go for iOS" : "Amalit Go for iOS (\(env.name))",
             keychainService: env.isProduction ? bundleID : "\(bundleID).\(env.name)",
             portalBaseURL: env.portalBaseURL
         )

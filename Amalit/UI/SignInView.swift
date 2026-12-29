@@ -17,7 +17,7 @@ struct SignInView: View {
                 .scaledToFit()
                 .frame(width: 96, height: 96)
 
-            Text("Amalit")
+            Text("Amalit Go")
                 .font(.largeTitle.bold())
 
             Text("My memory. Secure. Any AI.")

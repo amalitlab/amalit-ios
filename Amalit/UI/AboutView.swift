@@ -11,7 +11,7 @@ struct AboutView: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: 64, height: 64)
-                    Text("Amalit")
+                    Text("Amalit Go")
                         .font(.title3.bold())
                     Text("Version \(Self.version) (\(Self.build))")
                         .font(.footnote)

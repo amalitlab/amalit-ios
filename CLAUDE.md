@@ -1,6 +1,8 @@
 # Agent dev guide — amalit-ios
 
-This is the native iOS application for the Amalit platform (SwiftUI, iOS 17+).
+This is Amalit Go, the native iOS application for the Amalit platform (SwiftUI, iOS 17+).
+"Amalit Go" is the app's name; "Amalit" is the platform (account, portal, server), so text
+about those keeps "Amalit". The targets, schemes and bundle ID keep their old names.
 
 ## Use of Amalit
 
@@ -8,6 +10,7 @@ Amalit is this project's institutional memory — assume it covers things that a
 obvious from code alone (past incidents, decisions whose rationale isn't in the code,
 conventions baked into several places). Relevant memories:
 
+- `hrn:mem:hadronmemory.com:amalit-go` — both mobile apps: releases, store review, shared decisions
 - `hrn:mem:hadronmemory.com:hadron-ios` — memory for the Amalit iOS app
 - `hrn:mem:hadronmemory.com:hadron-macapp` — the macOS app (shares AmalitKit)
 - `hrn:mem:hadronmemory.com:dev` — findings, conventions, ops, tasks (the routing index)
