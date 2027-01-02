@@ -4,7 +4,10 @@
 <dict>
 	<!-- The app performs no tracking and embeds no third-party SDKs; it talks
 	     only to the Amalit platform (api-us.amalit.ai). Collected data is
-	     the signed-in account identity, used solely for app functionality. -->
+	     the signed-in account identity, used solely for app functionality, and
+	     which memories and entries the account opens or finds: the server
+	     records those reads for usage statistics. Keep this list in step with
+	     the App Privacy answers in App Store Connect. -->
 	<key>NSPrivacyTracking</key>
 	<false/>
 	<key>NSPrivacyTrackingDomains</key>
@@ -45,6 +48,19 @@
 			<key>NSPrivacyCollectedDataTypePurposes</key>
 			<array>
 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeProductInteraction</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
 			</array>
 		</dict>
 	</array>
